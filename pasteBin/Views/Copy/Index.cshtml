@@ -1,5 +1,30 @@
-﻿<!--This is where the main views would get loaded for SPA
-    This page is the container page for all sub views that get loaded.
-    The sub views that would get loaded into ng-view would not inherit the master page, 
-    and hence would only send relevant html fargments to render specific views.-->
-<div data-ng-view=""></div>
+﻿<header class="topbar">
+    <div class="topbar-inner">
+        <a class="brand" href="@Url.Action("Index", "Copy")">paste<span>Bin</span></a>
+
+        <div class="publish-controls">
+            <partial name="_ThemeToggle" />
+            <select id="expiration" title="Delete the paste after" aria-label="Delete the paste after">
+                @foreach (var (key, label) in Expiration.Options)
+                {
+                    <option value="@key" selected="@(key == Expiration.Default)">@label</option>
+                }
+            </select>
+            <button id="publish" class="btn btn-primary" type="button" disabled
+                    data-publish-url="@Url.Action("Publish", "Copy")"
+                    data-paste-url="@Url.Action("Paste", "Copy")">
+                Publish
+            </button>
+        </div>
+    </div>
+</header>
+
+<main class="page">
+    <div id="image-preview" class="card image-preview" hidden>
+        <canvas id="img_canvas" width="1" height="1"></canvas>
+    </div>
+
+    <div class="card editor-card">
+        <div id="editor"></div>
+    </div>
+</main>

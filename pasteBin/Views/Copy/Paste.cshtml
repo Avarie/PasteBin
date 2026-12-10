@@ -1,39 +1,28 @@
-﻿@if (@ViewBag.IsHtml == true)
+﻿@{ Layout = ViewBag.Layout; }
+@if (@ViewBag.IsHtml == true)
 {
     @Html.Raw(ViewBag.Text)
 }
+else if (ViewBag.Image == null && string.IsNullOrEmpty(ViewBag.Text))
+{
+    <div class="card not-found">
+        <img src="~/Content/images/404.jpg" alt="" />
+        <p>This paste does not exist or has expired.</p>
+    </div>
+}
 else
 {
-    <div id="view">
-
-        @if (@ViewBag.Image != null)
+    <article id="view" class="card paste">
+        @if (ViewBag.Image != null)
         {
-            <div id="image" style="text-align: center"></div>
-        }
-        else
-        {
-            if (string.IsNullOrEmpty(@ViewBag.Text))
-            {
-                <div style="text-align: center"><img src="..\..\Content\images\404.jpg" /></div>
-            }
+            <div id="image" class="paste-image"><img src="@ViewBag.Image" alt="Pasted image" /></div>
         }
 
-        @if (!string.IsNullOrEmpty(@ViewBag.Text))
+        @if (!string.IsNullOrEmpty(ViewBag.Text))
         {
-            if (@ViewBag.Image != null) { <br /> }
-            <div id="text">
+            <div id="text" class="paste-text">
                 @Html.Raw(ViewBag.Text)
             </div>
         }
-
-    </div>
-
-    if (@ViewBag.Image != null)
-    {
-        <script>
-            var image = new Image();
-            image.src = '@ViewBag.Image';
-            document.getElementById("image").appendChild(image);
-        </script>
-    }
+    </article>
 }

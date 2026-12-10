@@ -1,10 +1,9 @@
-﻿using System.Data.Entity;
-using pasteBin.Models;
+﻿using pasteBin.Models;
 
 namespace pasteBin.Repositories
 {
     public class ItemRepository : EntityFrameworkRepository<Item>
     {
-        public ItemRepository(DbContext context) : base(context) { }
+        public ItemRepository(PasteBinContext context) : base(context) { }
     }
 }

@@ -1,0 +1,489 @@
+﻿/* pasteBin: one small stylesheet, no framework. */
+
+:root {
+    --bg: #f4f5f7;
+    --surface: #fff;
+    --border: #e2e5ea;
+    --text: #1f2328;
+    --muted: #656d76;
+    --accent: #1f883d;
+    --accent-hover: #1a7f37;
+    --link: #0969da;
+    --radius: 10px;
+    --header-h: 56px;
+    --page-max: 960px;
+    --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace;
+    --code-bg: #23241f;
+    --code-text: #f8f8f2;
+    --shadow: 0 8px 24px rgba(31, 35, 40, 0.12);
+    color-scheme: light;
+}
+
+/* Dark theme: set on <html data-theme="dark"> by theme.js, or by the server for a saved paste. */
+:root[data-theme="dark"] {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --border: #30363d;
+    --text: #e6edf3;
+    --muted: #8d96a0;
+    --accent: #238636;
+    --accent-hover: #2ea043;
+    --link: #4493f8;
+    --code-bg: #010409;
+    --code-text: #e6edf3;
+    --shadow: 0 8px 24px rgba(1, 4, 9, 0.6);
+    color-scheme: dark; /* native controls and scrollbars follow */
+}
+
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+html {
+    -webkit-text-size-adjust: 100%;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.6 var(--font);
+}
+
+a {
+    color: var(--link);
+}
+
+/* ---------- Top bar ---------- */
+
+.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    height: var(--header-h);
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+}
+
+.topbar-inner {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: 100%;
+    max-width: var(--page-max);
+    margin: 0 auto;
+    padding: 0 16px;
+}
+
+.brand {
+    margin-right: auto;
+    color: var(--text);
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    text-decoration: none;
+}
+
+.brand span {
+    color: var(--accent);
+}
+
+/* Expiration selector + PUBLISH */
+.publish-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.publish-controls select,
+.btn {
+    height: 36px;
+    border-radius: 8px;
+    font: inherit;
+    font-size: 14px;
+}
+
+.publish-controls select {
+    padding: 0 28px 0 10px;
+    border: 1px solid var(--border);
+    background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23656d76' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 10px center;
+    color: var(--text);
+    appearance: none;
+    cursor: pointer;
+}
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    padding: 0 16px;
+    border: 0;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.btn-primary {
+    background: var(--accent);
+    color: #fff;
+}
+
+.btn-primary:hover:not(:disabled) {
+    background: var(--accent-hover);
+}
+
+.btn:disabled,
+.publish-controls select:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+/* Theme switcher: shows the moon in the light theme, the sun in the dark one. */
+.icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--muted);
+    cursor: pointer;
+}
+
+.icon-btn:hover {
+    color: var(--text);
+}
+
+.icon-sun,
+:root[data-theme="dark"] .icon-moon {
+    display: none;
+}
+
+:root[data-theme="dark"] .icon-sun {
+    display: block;
+}
+
+.publish-controls select:focus-visible,
+.icon-btn:focus-visible,
+.btn:focus-visible {
+    outline: 2px solid var(--link);
+    outline-offset: 2px;
+}
+
+/* ---------- Page ---------- */
+
+.page {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 100%;
+    max-width: var(--page-max);
+    margin: 0 auto;
+    padding: 16px;
+}
+
+.card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+}
+
+/* Pasted screenshot, shown above the editor once there is one. */
+.image-preview {
+    padding: 12px;
+    text-align: center;
+}
+
+.image-preview[hidden] {
+    display: none;
+}
+
+.image-preview canvas {
+    max-width: 100%;
+    height: auto;
+    border-radius: 6px;
+}
+
+/* ---------- Editor: fills the screen, grows with its content ---------- */
+
+.editor-card {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.editor-card .ql-toolbar.ql-snow {
+    position: sticky;
+    top: var(--header-h);
+    z-index: 5;
+    padding: 8px 10px;
+    border: 0;
+    border-bottom: 1px solid var(--border);
+    border-radius: var(--radius) var(--radius) 0 0;
+    background: var(--surface);
+    font-family: var(--font);
+}
+
+.editor-card .ql-container.ql-snow {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    border: 0;
+    font: inherit;
+}
+
+.editor-card .ql-editor {
+    flex: 1;
+    height: auto;
+    min-height: 240px;
+    overflow-y: visible;
+    padding: 20px 24px;
+    font-size: 16px;
+    line-height: 1.6;
+}
+
+.editor-card .ql-editor.ql-blank::before {
+    left: 24px;
+    right: 24px;
+    color: var(--muted);
+    font-style: normal;
+}
+
+/* Quill's toolbar, dropdowns and link tooltip use fixed light colours: follow the theme instead. */
+.ql-snow .ql-stroke {
+    stroke: var(--muted);
+}
+
+.ql-snow .ql-fill,
+.ql-snow .ql-stroke.ql-fill {
+    fill: var(--muted);
+}
+
+.ql-snow .ql-picker {
+    color: var(--muted);
+}
+
+.ql-snow.ql-toolbar button:hover .ql-stroke,
+.ql-snow.ql-toolbar button:focus .ql-stroke,
+.ql-snow.ql-toolbar button.ql-active .ql-stroke,
+.ql-snow.ql-toolbar .ql-picker-label:hover .ql-stroke,
+.ql-snow.ql-toolbar .ql-picker-label.ql-active .ql-stroke {
+    stroke: var(--link);
+}
+
+.ql-snow.ql-toolbar button:hover .ql-fill,
+.ql-snow.ql-toolbar button:focus .ql-fill,
+.ql-snow.ql-toolbar button.ql-active .ql-fill {
+    fill: var(--link);
+}
+
+.ql-snow.ql-toolbar button:hover,
+.ql-snow.ql-toolbar button:focus,
+.ql-snow.ql-toolbar button.ql-active,
+.ql-snow.ql-toolbar .ql-picker-label:hover,
+.ql-snow.ql-toolbar .ql-picker-label.ql-active,
+.ql-snow.ql-toolbar .ql-picker-item:hover,
+.ql-snow.ql-toolbar .ql-picker-item.ql-selected {
+    color: var(--link);
+}
+
+.ql-snow .ql-picker-options,
+.ql-snow .ql-tooltip {
+    background: var(--surface);
+    border-color: var(--border) !important; /* Quill sets these with high specificity */
+    color: var(--text);
+    box-shadow: var(--shadow);
+}
+
+.ql-snow .ql-tooltip input[type="text"] {
+    background: var(--bg);
+    border-color: var(--border);
+    color: var(--text);
+}
+
+.ql-snow .ql-editor pre.ql-syntax,
+.ql-snow .ql-editor .ql-code-block-container {
+    background: var(--code-bg);
+    color: var(--code-text);
+}
+
+.ql-snow .ql-editor blockquote {
+    border-left-color: var(--border);
+}
+
+/* ---------- Published paste ---------- */
+
+.paste {
+    padding: 24px;
+}
+
+.paste-image {
+    text-align: center;
+}
+
+.paste-image img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 6px;
+}
+
+.paste-image + .paste-text {
+    margin-top: 20px;
+}
+
+.not-found {
+    padding: 48px 16px;
+    text-align: center;
+    color: var(--muted);
+}
+
+.not-found img {
+    max-width: 100%;
+    height: auto;
+}
+
+/* Content typography, matching the editor so a paste looks as it was written. */
+.paste-text {
+    overflow-wrap: anywhere;
+}
+
+.paste-text > :first-child {
+    margin-top: 0;
+}
+
+.paste-text > :last-child {
+    margin-bottom: 0;
+}
+
+/* Same spacing as the editor: each Enter is a paragraph with no extra gap. */
+.paste-text p {
+    margin: 0;
+}
+
+.paste-text h1, .paste-text h2, .paste-text h3,
+.paste-text h4, .paste-text h5, .paste-text h6 {
+    margin: 0.5em 0 0.25em;
+    line-height: 1.25;
+}
+
+.paste-text h1 { font-size: 2em; }
+.paste-text h2 { font-size: 1.5em; }
+.paste-text h3 { font-size: 1.17em; }
+
+.paste-text ul,
+.paste-text ol,
+.paste-text blockquote,
+.paste-text pre {
+    margin: 0.4em 0;
+}
+
+.paste-text ul,
+.paste-text ol {
+    padding-left: 1.5em;
+}
+
+.paste-text blockquote {
+    padding: 0 0 0 14px;
+    border-left: 4px solid var(--border);
+    color: var(--muted);
+}
+
+.paste-text pre,
+.paste-text code {
+    font-family: var(--mono);
+    font-size: 0.9em;
+}
+
+.paste-text pre {
+    padding: 12px 14px;
+    overflow-x: auto;
+    border-radius: 8px;
+    background: var(--code-bg);
+    color: var(--code-text);
+    white-space: pre-wrap;
+}
+
+.paste-text img {
+    max-width: 100%;
+    height: auto;
+}
+
+/* Paragraph indentation from the editor (lists are exported as nested lists). */
+.ql-indent-1 { padding-left: 3em; }
+.ql-indent-2 { padding-left: 6em; }
+.ql-indent-3 { padding-left: 9em; }
+.ql-indent-4 { padding-left: 12em; }
+.ql-indent-5 { padding-left: 15em; }
+.ql-indent-6 { padding-left: 18em; }
+.ql-indent-7 { padding-left: 21em; }
+.ql-indent-8 { padding-left: 24em; }
+
+/* ---------- Phones ---------- */
+
+@media (max-width: 600px) {
+    :root {
+        --header-h: 52px;
+    }
+
+    .topbar-inner {
+        gap: 8px;
+        padding: 0 12px;
+    }
+
+    .brand {
+        font-size: 17px;
+    }
+
+    .btn {
+        padding: 0 12px;
+    }
+
+    /* 16px stops iOS from zooming in when the selector is tapped. */
+    .publish-controls select {
+        font-size: 16px;
+    }
+
+    /* Edge to edge: no side borders or outer spacing on a narrow screen. */
+    .page {
+        gap: 0;
+        padding: 0;
+    }
+
+    .card {
+        border-left: 0;
+        border-right: 0;
+        border-radius: 0;
+    }
+
+    .page > .card + .card {
+        border-top: 0;
+    }
+
+    .editor-card .ql-toolbar.ql-snow {
+        border-radius: 0;
+        padding: 6px;
+    }
+
+    .editor-card .ql-editor {
+        padding: 16px;
+    }
+
+    .editor-card .ql-editor.ql-blank::before {
+        left: 16px;
+        right: 16px;
+    }
+
+    .paste {
+        padding: 16px;
+    }
+}

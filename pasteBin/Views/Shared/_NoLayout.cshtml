@@ -1,16 +1,24 @@
-﻿<!DOCTYPE html>
-    
-<html>
+<!DOCTYPE html>
+
+@* A paste is shown in the theme it was written in. Without one (not found) Razor renders data-theme="",
+   which theme.js treats as unset and fills with the visitor's own theme. *@
+<html lang="en" data-theme="@ViewBag.Theme">
 <head>
-    <title></title>
+    <title>pasteBin</title>
     <meta charset="utf-8" />
-    <link href="..\..\Content\images\favicon.ico" rel="shortcut icon" type="image/x-icon" />
-    @Styles.Render("~/Content/bootstrap")
-    @Styles.Render("~/Content/css")
+    <link href="~/Content/images/favicon.ico" rel="shortcut icon" type="image/x-icon" />
+    <partial name="_Styles" />
 </head>
 <body>
-    <div class="container">
+    <header class="topbar">
+        <div class="topbar-inner">
+            <a class="brand" href="@Url.Action("Index", "Copy")">paste<span>Bin</span></a>
+            <partial name="_ThemeToggle" />
+            <a class="btn btn-primary" href="@Url.Action("Index", "Copy")">New paste</a>
+        </div>
+    </header>
+    <main class="page">
         @RenderBody()
-    </div>
+    </main>
 </body>
 </html>
