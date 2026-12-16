@@ -7,5 +7,6 @@ obj/
 packages/
 i18n
 appsettings.*.local.json
+appsettings.Production.json
 node_modules/
 pasteBin/wwwroot/dist/

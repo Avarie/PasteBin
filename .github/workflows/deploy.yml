@@ -1,0 +1,42 @@
+name: Build and Deploy PasteBin to IIS
+
+on:
+  push:
+    branches: [ "master" ]
+  workflow_dispatch:
+
+jobs:
+  build-and-deploy:
+    runs-on: win2025
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # The csproj runs `npm ci` + `npm run build` in ClientApp (tsc + esbuild) before the .NET build,
+      # so the runner needs Node.js on PATH; the bundle lands in wwwroot/dist and is published with the app.
+      - name: Publish ASP.NET Core & TypeScript assets
+        run: |
+          dotnet publish pasteBin/pasteBin.csproj -c Release -o C:\Temp\PasteBin_Publish
+
+      - name: Deploy to IIS and preserve production config
+        shell: powershell
+        run: |
+          Import-Module WebAdministration
+          $targetDir = "C:\inetpub\wwwroot\PasteBin"
+          $publishDir = "C:\Temp\PasteBin_Publish"
+          $appPool = "PasteBin"
+
+          # Stop IIS AppPool to unlock DLLs
+          if ((Get-WebAppPoolState -Name $appPool).Value -ne 'Stopped') {
+            Stop-WebAppPool -Name $appPool
+            Start-Sleep -Seconds 2
+          }
+
+          # Mirror published files while preserving the production config (real connection string lives there)
+          robocopy $publishDir $targetDir /MIR /XF "appsettings.Production.json"
+          if ($LASTEXITCODE -ge 8) { exit $LASTEXITCODE }
+          $global:LASTEXITCODE = 0
+
+          Start-WebAppPool -Name $appPool
+          Remove-Item -Recurse -Force $publishDir
