@@ -6,6 +6,8 @@ In some cases probably you don't want to share some your local things with every
 
 It is acceptable for small developer group or where you like.
 
+Live instance: <https://paste.freeze.pp.ua/>
+
 ## Running
 
 Requires the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) (LTS), [Node.js](https://nodejs.org/) (to build the TypeScript client) and SQL Server (LocalDB works).
