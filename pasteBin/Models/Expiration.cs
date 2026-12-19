@@ -3,7 +3,7 @@ namespace pasteBin.Models
     /// <summary>How long a paste is kept. The keys are what the client sends.</summary>
     public static class Expiration
     {
-        public const string Default = "hour";
+        public const string Default = "week";
 
         public static readonly IReadOnlyList<(string Key, string Label)> Options =
         [

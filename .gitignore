@@ -10,3 +10,5 @@ appsettings.*.local.json
 appsettings.Production.json
 node_modules/
 pasteBin/wwwroot/dist/
+/.claude
+/.mcp.json

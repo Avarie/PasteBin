@@ -29,24 +29,27 @@ namespace pasteBin.Services
 
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
         {
+            // Clean up once at startup, then daily at RunAt. Under IIS the worker process is started on the
+            // first request and stopped after the idle timeout or a recycle, so it is often not alive at RunAt:
+            // without the startup run, a site that is idle at that hour would never delete anything.
             while (!stoppingToken.IsCancellationRequested)
             {
-                var next = NextRun(DateTime.Now);
-                _logger.LogInformation("Next expired-paste cleanup at {NextRun}.", next);
-
-                // Re-check after waking: Task.Delay can return slightly early.
-                while (DateTime.Now < next)
-                    await Task.Delay(next - DateTime.Now, stoppingToken);
-
                 try
                 {
                     await DeleteExpiredAsync(stoppingToken);
                 }
                 catch (Exception ex) when (ex is not OperationCanceledException)
                 {
-                    // e.g. database unreachable: try again tomorrow instead of stopping the app.
+                    // e.g. database unreachable: try again at the next run instead of stopping the app.
                     _logger.LogError(ex, "Deleting expired pastes failed.");
                 }
+
+                var next = NextRun(DateTime.Now);
+                _logger.LogInformation("Next expired-paste cleanup at {NextRun}.", next);
+
+                // Re-check after waking: Task.Delay can return slightly early.
+                while (DateTime.Now < next)
+                    await Task.Delay(next - DateTime.Now, stoppingToken);
             }
         }
 
